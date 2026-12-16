@@ -1,53 +1,29 @@
-<img src="assets/lorenz.gif" width="100%" alt="HUY — LLM inference and memory systems. Animated ASCII Lorenz attractor.">
+<p align="center">
+  <img width="540" src="assets/lorenz.gif" alt="HUY — LLM inference and memory systems. Animated ASCII Lorenz attractor.">
+</p>
+<h2 align="center">Dương Quốc Huy</h2>
+<p align="center"><samp>AI @ VNU–UET &nbsp; / &nbsp; Co-founder @ <a href="https://sigmasat1600.com">SIGMASAT</a></samp></p>
+<p align="center">I build LLM inference engines and study how to fit longer conversations into GPU memory.</p>
 
-## Dương Quốc Huy
+### Selected work
 
-**LLM Inference Engineer** · **KV Cache Optimization Researcher** · **AI Systems Architect**
+**[AlloyKV](https://github.com/DSLucas19/AlloyKV)** &nbsp; <samp>KV cache research</samp><br>
+When GPU memory fills up, which blocks should stay? I built a CPU simulator to compare FIFO and LRU across GPU and host memory. [Read the experiment design →](https://github.com/DSLucas19/AlloyKV/blob/main/docs/M0.md)
 
-I study AI at VNU University of Engineering and Technology. I build small inference engines to understand where time and memory go during decoding.
+**[Mini Qwen](https://github.com/DSLucas19/mini-qwen-infer-engine)** &nbsp; <samp>Inference engine · PyTorch</samp><br>
+I implemented Qwen2.5 attention with rotary embeddings and a KV cache, then wrote a test comparing cached decoding with a full forward pass. [Inspect the logit comparison →](https://github.com/DSLucas19/mini-qwen-infer-engine/blob/master/test_cache.py)
 
-**When VRAM fills up, which KV blocks should stay on the GPU?** A block that’s cheap to move can still be expensive to evict if the next token needs it back.
+### What fits in memory?
 
-### `~/work`
+For Qwen2.5-0.5B, one 32,768-token sequence takes **384 MiB** of KV cache. Eight independent sequences take **3 GiB** before weights and runtime overhead.
 
-**[AlloyKV](https://github.com/DSLucas19/AlloyKV)** · KV cache placement
-
-I built a CPU simulator to replay cache access traces. My next experiment is to compare a policy based on reuse and transfer cost against one that evicts the least recently used block.
-
-**[Mini Qwen](https://github.com/DSLucas19/mini-qwen-infer-engine)** · Inference in PyTorch
-
-I implemented [attention with rotary embeddings](https://github.com/DSLucas19/mini-qwen-infer-engine/blob/master/attention.py) for Qwen2.5-0.5B. My [cache check](https://github.com/DSLucas19/mini-qwen-infer-engine/blob/master/test_cache.py) compares next-token logits from a full forward pass with those from prefill and a single decode step.
-
-### `~/notes/kv-cache`
-
-[Qwen2.5-0.5B](https://huggingface.co/Qwen/Qwen2.5-0.5B/blob/main/config.json) stores **12 KiB per token** in a BF16 KV cache. At full context, one sequence needs **384 MiB** for keys and values alone.
-
-```text
-Tokens  KV cache · BF16
- 2,048  █                  24 MiB
- 4,096  ██                 48 MiB
- 8,192  ████               96 MiB
-16,384  ████████          192 MiB
-32,768  ████████████████  384 MiB
-```
+<img src="assets/kv.svg" width="100%" alt="Estimated BF16 KV cache for Qwen2.5-0.5B. Rows show 1, 2, 4 and 8 independent sequences; columns span 2,048 to 32,768 tokens per sequence. Memory rises from 24 MiB to 3 GiB.">
 
 <details>
-<summary>How I calculated it</summary>
+<summary>How the estimate works</summary>
 
-24 layers × 2 (K and V) × 2 KV heads × 64 elements × 2 bytes = 12,288 bytes per token. This estimate excludes model weights, allocator overhead and temporary buffers.
+[Model configuration](https://huggingface.co/Qwen/Qwen2.5-0.5B/blob/main/config.json) · 24 layers × 2 KV heads × 64 elements × 2 (key and value) × 2 bytes = **12 KiB per token**. Multiply by tokens per sequence and sequence count. Assumes BF16 with no prefix sharing. These are calculated sizes, not measured GPU usage.
 
 </details>
 
-### `~/activity`
-
-177 GitHub contributions · 14 Dec 2025 – 16 Dec 2026
-
-<img src="assets/activity.svg" width="620" alt="Daily contribution heatmap and weekly sparkline. Peak week: 54 contributions.">
-
-<sub>Daily counts: · 0   ░ 1   ▒ 2   ▓ 3   █ 4+ &nbsp; / &nbsp; Weekly totals on a square-root scale</sub>
-
----
-
-I also co-founded [SIGMASAT](https://sigmasat1600.com), where I build tools for SAT practice.
-
-<sub>ASCII Lorenz attractor by [bas3line](https://ascii.rest/lorenz/) · [MIT license](assets/LICENSE-ascii.rest.txt)</sub>
+<p align="center"><sub>ASCII Lorenz attractor by <a href="https://ascii.rest/lorenz/">bas3line</a> · <a href="assets/LICENSE-ascii.rest.txt">MIT</a></sub></p>
